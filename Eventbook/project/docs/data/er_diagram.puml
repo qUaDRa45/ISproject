@@ -1,22 +1,43 @@
 @startuml
 skinparam linetype ortho
 
-entity "events" {
-  * id : INTEGER <<PK>>
+entity "clients" {
+  * id : BIGINT <<PK>>
   --
-  title : VARCHAR <<not null>>
+  full_name : VARCHAR(150) <<not null>>
+  email : VARCHAR(254) <<unique, not null>>
+  created_at : TIMESTAMPTZ <<not null>>
+}
+
+entity "events" {
+  * id : BIGINT <<PK>>
+  --
+  title : VARCHAR(200) <<not null>>
   description : TEXT
-  event_time : TIMESTAMP <<not null>>
-  max_slots : INTEGER <<default 10>>
+  event_time : TIMESTAMPTZ <<not null>>
+  max_slots : INTEGER <<not null, default 10>>
+  created_at : TIMESTAMPTZ <<not null>>
 }
 
 entity "bookings" {
-  * id : INTEGER <<PK>>
+  * id : BIGINT <<PK>>
   --
-  event_id : INTEGER <<FK>>
-  client_name : VARCHAR <<not null>>
-  client_email : VARCHAR <<not null>>
+  event_id : BIGINT <<FK, not null>>
+  client_id : BIGINT <<FK, not null>>
+  status : VARCHAR(20) <<not null, default 'confirmed'>>
+  created_at : TIMESTAMPTZ <<not null>>
 }
 
-events ||--o{ bookings : "1 to many"
+entity "notifications" {
+  * id : BIGINT <<PK>>
+  --
+  booking_id : BIGINT <<FK, not null>>
+  kind : VARCHAR(30) <<not null>>
+  message : TEXT <<not null>>
+  created_at : TIMESTAMPTZ <<not null>>
+}
+
+clients ||--o{ bookings : "делает"
+events  ||--o{ bookings : "принимает"
+bookings ||--o{ notifications : "порождает"
 @enduml
